@@ -4,6 +4,10 @@
   // テンプレートから作ったリポジトリでは、最初の push で自動的にリポジトリ名へ置き換わります。
   "name": "workers-app-factory",
   "compatibility_date": "2026-12-17",
+  // 公開 URL（<name>.<サブドメイン>.workers.dev）と、PR ごとのプレビュー URL を有効にします。
+  // 書いておかないと、Cloudflare 側の既定で無効のままになることがあります。
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     // public/ に置いたファイルが、そのまま公開されます（ビルド不要）。
     "directory": "./public",
