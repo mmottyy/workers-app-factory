@@ -41,7 +41,7 @@ Claude Code（web またはスマホアプリ）から、新しいリポジト�
 
 ## 困ったとき
 
-- **概要に「有効な URL がありません」と出る／workers.dev が「無効」**：Worker の 設定 → ドメインとルート で、`workers.dev` と「プレビュー」を有効にします。`wrangler.jsonc` の `"workers_dev": true` と `"preview_urls": true` が入っていれば、次のデプロイからは自動で有効になります。
+- **概要に「有効な URL がありません」と出る／workers.dev が「無効」**：Worker の「ドメイン」タブにある Worker URL で、「プロダクション」と「プレビュー」のスイッチをオンにします。`wrangler.jsonc` の `"workers_dev": true` と `"preview_urls": true` が入っていれば、次のデプロイからは自動で有効になります。
 - **PR のコメントが「No Preview URL」**：上と同じく、プレビュー URL が有効になっているか確認します。
 
 ## あると安心（任意）
