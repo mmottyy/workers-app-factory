@@ -8,6 +8,9 @@
   // 書いておかないと、Cloudflare 側の既定で無効のままになることがあります。
   "workers_dev": true,
   "preview_urls": true,
+  // PR ごとのプレビュー（Workers Builds が実行する `wrangler preview`）に必要です。
+  // 中身は空で構いません（assets などは上の設定がそのまま使われます）。
+  "previews": {},
   "assets": {
     // public/ に置いたファイルが、そのまま公開されます（ビルド不要）。
     "directory": "./public",

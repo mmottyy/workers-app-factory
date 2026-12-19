@@ -43,6 +43,7 @@ Claude Code（web またはスマホアプリ）から、新しいリポジト�
 
 - **概要に「有効な URL がありません」と出る／workers.dev が「無効」**：Worker の「ドメイン」タブにある Worker URL で、「プロダクション」と「プレビュー」のスイッチをオンにします。`wrangler.jsonc` の `"workers_dev": true` と `"preview_urls": true` が入っていれば、次のデプロイからは自動で有効になります。
 - **PR のコメントが「No Preview URL」**：上と同じく、プレビュー URL が有効になっているか確認します。
+- **PR の Cloudflare のチェック（Workers Builds）だけが失敗する**：`wrangler.jsonc` に `"previews": {}` があるか確認します。PR のプレビューは `wrangler preview` で作られ、この設定がないと失敗します（本番の `npm run deploy` は影響を受けません）。
 
 ## あると安心（任意）
 
