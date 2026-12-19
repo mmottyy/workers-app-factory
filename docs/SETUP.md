@@ -39,6 +39,11 @@ Claude Code（web またはスマホアプリ）から、新しいリポジト�
 
 レビューの観点は [AGENTS.md](../AGENTS.md) の「Code Review Rules」に書いてあります。よく指摘したいことが出てきたら、ここに足していきます。
 
+## 困ったとき
+
+- **概要に「有効な URL がありません」と出る／workers.dev が「無効」**：Worker の 設定 → ドメインとルート で、`workers.dev` と「プレビュー」を有効にします。`wrangler.jsonc` の `"workers_dev": true` と `"preview_urls": true` が入っていれば、次のデプロイからは自動で有効になります。
+- **PR のコメントが「No Preview URL」**：上と同じく、プレビュー URL が有効になっているか確認します。
+
 ## あると安心（任意）
 
 - **main の保護**：GitHub の Settings → Rules（または Branches）で、`main` へのマージに CI の成功を必須にします。テストが落ちた PR を誤ってマージしなくなります（private リポジトリでは、GitHub のプランによって使えない場合があります）。
