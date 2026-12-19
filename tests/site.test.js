@@ -41,6 +41,10 @@ describe("Cloudflare の設定（wrangler.jsonc）", () => {
     expect(config.name).toMatch(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/);
   });
 
+  it("PR プレビュー用の previews 設定がある（ないと PR のプレビュー作成が失敗する）", () => {
+    expect(config.previews).toBeTypeOf("object");
+  });
+
   it("公開フォルダに index.html がある", () => {
     expect(existsSync(join(publicDir, "index.html"))).toBe(true);
   });
