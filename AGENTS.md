@@ -15,6 +15,7 @@ Claude Code が実装して PR を作り、Codex がレビューし、人がス�
 - `wrangler.jsonc` … Cloudflare の設定
 - `docs/` … 初回の設定、開発の流れ、API とデータベースの足し方
 - `scripts/init-app.mjs` … テンプレートからの初期化（通常は GitHub Actions が自動で実行）
+- `scripts/connect-cloudflare.mjs` … Cloudflare への接続（GitHub Actions の「Cloudflare につなぐ」から実行）
 
 ## コマンド
 
