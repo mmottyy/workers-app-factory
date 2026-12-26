@@ -5,6 +5,7 @@ PR を出し、検査とレビューを通し、人がマージすれば公開�
 1. **リポジトリを用意する**　まだなければ、`npm run repo-link -- <名前>` で出る URL を人に渡し、「Create repository」を押してもらう。すでにあれば飛ばす。
    - 作った直後に「テンプレートから初期化」が自動で動く。終わってから clone する。
 2. **Cloudflare につなぐ**　`gh workflow run connect-cloudflare.yml -R <持ち主>/workers-app-factory -f repository=<名前>` を実行し、成功を確かめる。
+   - プレビューが付くのは、つないだあとの push から。先に PR があれば、つないだあとに main を取り込むなどして push する。
    - 権限がなくて実行できなければ、`https://github.com/<持ち主>/workers-app-factory/actions/workflows/connect-cloudflare.yml` を渡し、Run workflow に名前を入れて押してもらう。
    - トークンの登録がまだなら、`docs/SETUP.md` の「4」を案内する。トークンの文字列をチャットに貼らせない。
 3. **PR を出す**　`work/<名前>/` で作ったものは、clone したリポジトリの新しいブランチに移す（`.git` と `node_modules` は除く）。Issue に依頼の内容を書き、PR から `Closes #番号` でつなぐ。
