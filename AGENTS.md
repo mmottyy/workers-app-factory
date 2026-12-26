@@ -12,7 +12,9 @@ Claude Code が実装して PR を作り、Codex がレビューし、人がス�
 - 「〇〇を直して」、使ってみた感想 → `playbook/2-fix.md`
 - 「公開して」「マージした」 → `playbook/3-ship.md`
 
-Claude 用（`.claude/skills/`）と Codex 用（`.agents/skills/`）のスキルは、この手順書への入口です。手順を変えるときは `playbook/` を直し、道具の違いだけをスキルに書きます。
+道具の使い方は AI ごとに違うので、手順書と一緒に、自分用のスキルも必ず読みます。Codex は `.agents/skills/app-make/SKILL.md`（直すときは `app-fix`、公開するときは `app-ship`）、Claude は `.claude/skills/` の同じ名前のものです。スキルが自動で読み込まれない画面でも、ファイルを直接開いて読みます。
+
+スキルは、手順書への入口です。手順を変えるときは `playbook/` を直し、道具の違いだけをスキルに書きます。
 
 ## 構成
 
