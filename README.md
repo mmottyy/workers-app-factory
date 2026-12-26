@@ -86,10 +86,13 @@ AI が、リポジトリの作成、Cloudflare への接続、PR、検査、レ�
 |---|---|
 | Claude Code（Web・スマホアプリ） | 新しいセッションでリポジトリを選んで話しかける |
 | Claude Code（コマンドライン・エディタ） | リポジトリのフォルダで `claude` を起動して話しかける |
+| Codex（デスクトップアプリ） | ChatGPT のアプリで Codex を選び、このフォルダをプロジェクトに追加して話しかける |
+| Codex（Web・スマホアプリ） | 場所に Cloud を選び、`workers-app-factory` の環境で話しかける。環境は最初に一度だけ作る（[docs/SETUP.md](docs/SETUP.md) の 3） |
 | Codex（コマンドライン・エディタ） | リポジトリのフォルダで `codex` を起動して話しかける |
-| Codex（Web） | リポジトリの環境を選んで話しかける。「作って」だけは、AI が先にリポジトリを用意するので、そのリポジトリの環境で同じ一言をもう一度言う |
 
-言葉で反応しないときは、名前で呼べます。Claude は `/app-make`・`/app-fix`・`/app-ship`、Codex は `$app-make`・`$app-fix`・`$app-ship` です。
+「作って」から「公開して」までは、**同じ会話の中で続けて**言ってください。試作はその会話の作業フォルダにあります。
+
+言葉で反応しないときは、名前で呼べます。Claude は `/app-make`・`/app-fix`・`/app-ship`、Codex は `$app-make`・`$app-fix`・`$app-ship`（デスクトップアプリは `$` の代わりに `@`）です。
 
 ## はじめる前の準備（一度だけ）
 
@@ -202,4 +205,4 @@ npm run repo-link -- my-app            # リポジトリ作成画面の URL を�
 
 ### English summary
 
-A template for shipping small web apps from your phone with three short requests: "make X", "fix this", and "ship it". The same words work in Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`); both follow one shared playbook in `playbook/`. The agent writes the spec, code and tests, hands you a playable trial, opens a pull request, gets a review from a different AI, scans for leaked secrets with gitleaks, and connects the repository to Cloudflare Workers through the API. You press "Create repository" and merge. Docs are in Japanese.
+A template for shipping small web apps from your phone with three short requests: "make X", "fix this", and "ship it". The same words work in Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`); both follow one shared playbook in `playbook/`. The agent writes the spec, code and tests, hands you a playable trial, opens a pull request, gets a review from a different AI, scans for leaked secrets with gitleaks, creates the repository, and connects it to Cloudflare Workers through the API. All you do is merge. Docs are in Japanese.

@@ -7,7 +7,7 @@ PR を出し、検査とレビューを通し、人がマージすれば公開�
    - 作られるのは private のリポジトリ。公開範囲を変えるのは、頼まれたときだけ。
    - `REPO_CREATE_TOKEN` がないと言われたら、`npm run repo-link -- <名前>` で出る URL を人に渡し、「Create repository」を押してもらってから、もう一度実行する。
    - プレビューが付くのは、つないだあとの push から。先に PR があれば、つないだあとに main を取り込むなどして push する。
-   - 権限がなくて実行できなければ、`https://github.com/<持ち主>/workers-app-factory/actions/workflows/connect-cloudflare.yml` を渡し、Run workflow に名前を入れて押してもらう。
+   - 権限がなくて実行できなければ、`https://github.com/<持ち主>/workers-app-factory/actions/workflows/connect-cloudflare.yml` を渡し、Run workflow に名前を入れ、「リポジトリがまだなければ、テンプレートから private で作る」にチェックを付けて押してもらう。
    - トークンの登録がまだなら、`docs/SETUP.md` の「4」を案内する。トークンの文字列をチャットに貼らせない。
 2. **PR を出す**　`work/<名前>/` で作ったものは、clone したリポジトリの新しいブランチに移す（`.git` と `node_modules` は除く）。Issue に依頼の内容を書き、PR から `Closes #番号` でつなぐ。
 3. **秘密情報を検査する**　CI の `gitleaks` が緑になったことを確かめる。手元に gitleaks があれば、push の前にもかける。検出されたら公開を止め、人に伝える。
