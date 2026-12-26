@@ -46,7 +46,7 @@ describe("resolveRepository", () => {
 describe("connect", () => {
   it("Worker を作り、テンプレートどおりの設定でつなぐ", async () => {
     const { api, result } = run(ready);
-    expect(await result).toEqual({ status: "connected", name: "my-app" });
+    expect(await result).toEqual({ status: "connected", name: "my-app", created: false });
     const [created, connected] = api.posts();
     expect(created.body).toEqual({ name: "my-app", subdomain: { enabled: true, previews_enabled: true } });
     expect(connected.body).toMatchObject({
@@ -72,7 +72,7 @@ describe("connect", () => {
       "GET /accounts/acc/builds/workers/old": { git_repository: { repo_id: id } },
     });
     const same = run(linked("42"));
-    expect(await same.result).toEqual({ status: "already", name: "my-app" });
+    expect(await same.result).toEqual({ status: "already", name: "my-app", created: false });
     expect(same.api.posts()).toEqual([]);
     const other = run(linked("99"));
     await expect(other.result).rejects.toThrow("別のリポジトリ");
@@ -91,6 +91,53 @@ describe("connect", () => {
       expect(api.posts()).toEqual([]);
     }
     await expect(run(ready, { cloudflareToken: "" }).result).rejects.toThrow("CLOUDFLARE_API_TOKEN");
+  });
+
+  describe("リポジトリがないとき", () => {
+    const at = (sec) => new Date(Date.UTC(2026, 0, 1, 0, 0, sec)).toISOString();
+    /** 作る前は 404、作ったあとは初期化の push が済むまで古い時刻を返す */
+    const github = ({ initialized = true, status = 201 } = {}) => {
+      const api = fakeApi(ready);
+      let polls = -1;
+      const fetchImpl = async (url, init) => {
+        if (url.endsWith("/generate")) {
+          polls = 0;
+          api.calls.push({ key: "GENERATE", url, token: init.headers.Authorization, body: JSON.parse(init.body) });
+          return Response.json(status === 201 ? {} : { message: "denied" }, { status });
+        }
+        if (url.includes("api.github.com")) {
+          if (polls < 0) return Response.json({}, { status: 404 });
+          polls += 1;
+          return Response.json({ ...REPO, created_at: at(0), pushed_at: at(initialized && polls > 2 ? 40 : 1) });
+        }
+        return api.fetchImpl(url, init);
+      };
+      return { api, fetchImpl };
+    };
+    const go = ({ fetchImpl }, options) =>
+      connect({ repository: "me/My_App", cloudflareToken: "t", template: "me/workers-app-factory", fetchImpl, wait: async () => {}, ...options });
+
+    it("create なら、テンプレートから private で作り、初期化が済んでからつなぐ", async () => {
+      const g = github();
+      expect(await go(g, { create: true, createToken: "make" })).toEqual({ status: "connected", name: "my-app", created: true });
+      const made = g.api.calls[0];
+      expect(made).toMatchObject({ key: "GENERATE", token: "Bearer make", body: { owner: "me", name: "My_App", private: true } });
+      expect(made.url).toContain("/repos/me/workers-app-factory/generate");
+    });
+
+    it("create を付けなければ、名前の打ち間違いで作らずに止まる", async () => {
+      const g = github();
+      await expect(go(g, { createToken: "make" })).rejects.toThrow("見つかりません");
+      expect(g.api.calls).toEqual([]);
+    });
+
+    it("トークンがない・権限がない・初期化が終わらないときは、Cloudflare に触らず止まる", async () => {
+      await expect(go(github(), { create: true })).rejects.toThrow("REPO_CREATE_TOKEN");
+      await expect(go(github({ status: 403 }), { create: true, createToken: "x" })).rejects.toThrow("403 denied");
+      const slow = github({ initialized: false });
+      await expect(go(slow, { create: true, createToken: "x" })).rejects.toThrow("初期化が終わりません");
+      expect(slow.api.posts()).toEqual([]);
+    });
   });
 
   it("API のエラーに、理由は出してトークンとアカウント ID は出さない", async () => {

@@ -18,7 +18,7 @@
 1. このリポジトリの「Use this template」→「Create a new repository」で、新しいリポジトリを作ります。
 2. 1分ほどで GitHub Actions（「テンプレートから初期化」）が動き、Worker 名・表示名・README をリポジトリ名に合わせたコミットを入れます。
 3. Cloudflare につなぎます。次のどちらかです。
-   - **ボタンでつなぐ**：[4](#4-cloudflare-への接続を自動にする一度だけ) を済ませてあれば、このテンプレートのリポジトリの Actions →「Cloudflare につなぐ」→ Run workflow で、新しいリポジトリの名前を入れて実行します。
+   - **ボタンでつなぐ**：[4](#4-cloudflare-への接続を自動にする一度だけ) を済ませてあれば、このテンプレートのリポジトリの Actions →「Cloudflare につなぐ」→ Run workflow で、新しいリポジトリの名前を入れて実行します。「リポジトリがまだなければ作る」にチェックを付ければ、1 と 2 もいりません。
    - **画面でつなぐ**：Cloudflare の「Workers & Pages」→ 作成 → Git リポジトリをインポート（Import a repository）で選びます。Worker 名は `wrangler.jsonc` の `name` と同じ、ビルドコマンドは空欄、デプロイコマンドは `npm run deploy` にします。
 
 ボタンでつないだ場合、最初の公開は次に `main` へマージしたときです。
@@ -49,9 +49,12 @@ Cloudflare の画面での設定を、GitHub の「Run workflow」ボタン1つ�
    - Workers Scripts：Edit
    - Account Settings：Read
 2. **GitHub の読み取りトークンを作る**（private リポジトリもつなぐ場合だけ）　[Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) で、Repository access を All repositories にします。権限は Add permissions から Metadata（Read-only）を足します。これだけで足ります。権限が0件のままだと、All repositories を選んでも保存されません。
-3. **登録する**　テンプレート（`workers-app-factory`）のリポジトリの Settings → Environments → New environment で `cloudflare` を作ります。
+3. **リポジトリを作るトークンを作る**（作成も自動にする場合だけ）　2 とは別のトークンを、同じ画面で作ります。
+   - Repository access：Only select repositories で `workers-app-factory` だけ
+   - 権限：Repository creation を Read and write、Contents を Read-only。**Administration は付けないでください**（既存のリポジトリを消せてしまいます）。
+4. **登録する**　テンプレート（`workers-app-factory`）のリポジトリの Settings → Environments → New environment で `cloudflare` を作ります。
    - Deployment branches and tags を Selected branches and tags にし、`main` だけを足します（ほかのブランチからトークンを使えなくするため）。
-   - Environment secrets に、1 を `CLOUDFLARE_API_TOKEN`、2 を `REPO_READ_TOKEN` という名前で足します。
+   - Environment secrets に、1 を `CLOUDFLARE_API_TOKEN`、2 を `REPO_READ_TOKEN`、3 を `REPO_CREATE_TOKEN` という名前で足します。
 
 前提として、Cloudflare の GitHub アプリが新しいリポジトリを読める必要があります（アクセス範囲が All repositories なら、毎回の設定は不要です）。また、画面から1つ以上の Worker を Git につないだことが必要です（そのときに作られるビルド用トークンを使います）。
 
