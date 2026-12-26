@@ -137,6 +137,10 @@ describe("connect", () => {
       const slow = github({ initialized: false });
       await expect(go(slow, { create: true, createToken: "x" })).rejects.toThrow("初期化が終わりません");
       expect(slow.api.posts()).toEqual([]);
+      // もう一度実行しても、作り直さず、初期化が済むまではつながない
+      await expect(go(slow, { create: true, createToken: "x" })).rejects.toThrow("初期化が終わりません");
+      expect(slow.api.calls.filter((c) => c.key === "GENERATE")).toHaveLength(1);
+      expect(slow.api.posts()).toEqual([]);
     });
   });
 

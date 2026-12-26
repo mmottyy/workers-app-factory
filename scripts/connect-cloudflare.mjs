@@ -24,6 +24,7 @@ import { TEMPLATE_NAME, toWorkerName } from "./init-app.mjs";
 const CLOUDFLARE = "https://api.cloudflare.com/client/v4";
 const GITHUB = "https://api.github.com";
 const INIT_WAIT_MS = 5000;
+const INIT_GAP_MS = 10_000;
 const INIT_TRIES = 36; // 最長3分
 const REPO_PATTERN = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 
@@ -66,8 +67,8 @@ async function findRepository(full, token, fetchImpl, { allow404 = false } = {})
   return response.json();
 }
 
-/** テンプレートから private のリポジトリを作り、「テンプレートから初期化」の push が済むまで待つ */
-async function createRepository({ repository, template, createToken, githubToken, fetchImpl, wait }) {
+/** テンプレートから private のリポジトリを作る */
+async function createRepository({ repository, template, createToken, fetchImpl }) {
   if (!createToken) throw new Error("REPO_CREATE_TOKEN がありません。docs/SETUP.md の手順で登録するか、npm run repo-link の URL で作ってください。");
   const [owner, name] = repository.split("/");
   const response = await fetchImpl(`${GITHUB}/repos/${template}/generate`, {
@@ -79,17 +80,19 @@ async function createRepository({ repository, template, createToken, githubToken
     const { message = "" } = await response.json().catch(() => ({}));
     throw new Error(`リポジトリを作れませんでした: ${response.status} ${message}`);
   }
-  // 初期化の前につなぐと、サンプルの画面が公開されてしまう。push の時刻が変わるのを待つ
-  let first = null;
+}
+
+/**
+ * 「テンプレートから初期化」の push が済むまで待つ。その前につなぐと、サンプルの画面が公開されてしまう。
+ * 作った直後の push は作成とほぼ同時で、初期化の push はそれより後に来ることで見分ける。
+ */
+async function waitForInit({ repository, githubToken, fetchImpl, wait }) {
   for (let i = 0; i < INIT_TRIES; i += 1) {
-    await wait(INIT_WAIT_MS);
+    if (i > 0) await wait(INIT_WAIT_MS);
     const repo = await findRepository(repository, githubToken, fetchImpl, { allow404: true });
-    if (!repo?.pushed_at) continue;
-    first ??= repo.created_at ?? repo.pushed_at;
-    // 作った直後の push は作成とほぼ同時。初期化の push はそれより後に来る
-    if (Date.parse(repo.pushed_at) - Date.parse(first) > 10_000) return repo;
+    if (repo?.pushed_at && Date.parse(repo.pushed_at) - Date.parse(repo.created_at) > INIT_GAP_MS) return repo;
   }
-  throw new Error("リポジトリは作れましたが、初期化が終わりません。Actions を確認して、もう一度実行してください。");
+  throw new Error("リポジトリの初期化が終わりません。Actions の「テンプレートから初期化」を確認して、もう一度実行してください。");
 }
 
 function onlyOne(list, what, hint) {
@@ -115,7 +118,9 @@ export async function connect({
   const api = cloudflareClient(cloudflareToken, fetchImpl);
   let repo = await findRepository(repository, githubToken, fetchImpl, { allow404: create });
   const created = !repo;
-  if (created) repo = await createRepository({ repository, template, createToken, githubToken, fetchImpl, wait });
+  if (created) await createRepository({ repository, template, createToken, fetchImpl });
+  // やり直したときも確かめるよう、すでにあるリポジトリでも待つ
+  if (create) repo = await waitForInit({ repository, githubToken, fetchImpl, wait });
   const name = toWorkerName(repo.name);
   const account =
     accountId || onlyOne(await api("GET", "/accounts"), "Cloudflare のアカウント", "CLOUDFLARE_ACCOUNT_ID で指定してください。").id;
