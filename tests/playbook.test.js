@@ -33,6 +33,33 @@ describe("スキル", () => {
   });
 });
 
+describe("Codex の Cloud 環境の準備", () => {
+  it("始まるフォルダと共通の設定に案内を1つずつ置き、もとの内容は残す", () => {
+    const dir = mkdtempSync(join(tmpdir(), "codex-cloud-"));
+    try {
+      const repo = join(dir, "workspace", "workers-app-factory");
+      const home = join(dir, "codex-home");
+      mkdirSync(join(repo, "scripts"), { recursive: true });
+      mkdirSync(join(dir, "bin"));
+      mkdirSync(home);
+      writeFileSync(join(repo, "scripts", "setup-codex-cloud.sh"), readFileSync(join(root, "scripts", "setup-codex-cloud.sh")));
+      writeFileSync(join(dir, "bin", "npm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      writeFileSync(join(home, "AGENTS.md"), "もとの設定\n");
+      const env = { ...process.env, CODEX_HOME: home, PATH: `${join(dir, "bin")}:${process.env.PATH}` };
+      for (let i = 0; i < 2; i += 1) execFileSync("bash", [join(repo, "scripts", "setup-codex-cloud.sh")], { env });
+      for (const file of [join(dir, "workspace", "AGENTS.md"), join(home, "AGENTS.md")]) {
+        const text = readFileSync(file, "utf8");
+        expect(text.match(/workers-app-factory ここから/g)).toHaveLength(1);
+        expect(text).toContain(`cd ${repo}`);
+        for (const path of text.matchAll(/`((?:playbook|\.agents)\/[^`<]+)`/g)) expect(existsSync(join(root, path[1])), path[1]).toBe(true);
+      }
+      expect(readFileSync(join(home, "AGENTS.md"), "utf8")).toMatch(/^もとの設定\n/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("repoLink", () => {
   it("テンプレートと名前が入った、リポジトリ作成画面の URL になる", () => {
     const url = new URL(repoLink("My App"));
