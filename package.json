@@ -11,10 +11,14 @@
     "check": "npm test && wrangler deploy --dry-run",
     "deploy": "npm test && wrangler deploy",
     "preview": "wrangler preview",
-    "init-app": "node scripts/init-app.mjs"
+    "init-app": "node scripts/init-app.mjs",
+    "new-app": "node scripts/new-app.mjs",
+    "repo-link": "node scripts/repo-link.mjs",
+    "trial": "node scripts/build-trial.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
     "html-validate": "^11.29.0",
     "jsonc-parser": "^3.3.1",
     "vitest": "^5.1.2",

@@ -1,5 +1,7 @@
 # 1本作る流れ（スマホ中心）
 
+> 普段は「作って」「直して」「公開して」の3つで足ります（[playbook/](../playbook/README.md)）。このページは、Issue から1つずつ進めるときの手順と、裏で起きていることの説明です。
+
 ```mermaid
 sequenceDiagram
     actor 人 as 人（スマホ）

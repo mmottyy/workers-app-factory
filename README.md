@@ -2,66 +2,174 @@
 
 スマホから、アイデアを公開アプリにするためのテンプレートです。
 
-Claude Code が実装して PR を作り、Codex がレビューし、スマホでマージすると Cloudflare Workers に自動で公開されます。サーバーは要りません。このテンプレートから1本ずつ、小さなアプリを量産していくための土台です。
+「〇〇を作って」「ここを直して」「公開して」。この3つを言うだけで、AI が仕様・実装・テスト・PR・レビュー・Cloudflare への接続まで進めます。人がするのは、リポジトリを作るボタンとマージだけです。Claude でも Codex でも、言うことは同じです。
+
+## 使い方
+
+### 1. 作って
+
+作りたいものを一言で伝えます。長く書く必要はありません。
+
+```text
+納豆のたれの「どこからでも切れます」が切れないゲームを作って
+```
+
+少し足すと、思っていたものに近づきます。足すとよいのは「どんな場面か」「何をしたら終わりか」「どこで笑う（助かる）か」の3つです。
+
+```text
+服屋で店員さんに話しかけられずに買い物を終えるゲームを作って。
+服を2着取って、会計して、店を出たらクリア。
+見つかったら、店員さんが笑顔で迫ってくるのがオチ。
+```
+
+ゲーム以外でも同じです。
+
+```text
+勉強会で見せる、QR つきの自己紹介ページを作って
+```
+
+```text
+子どもが放課後にやることを、絵のカードから1つ選べるアプリを作って。文字はひらがなで
+```
+
+**返ってくるもの**：スマホで遊べる試作、遊び方、AI が自分で決めたこと。
+
+### 2. 直して
+
+試作を触って、思ったことをそのまま伝えます。どこをどう直すかは、考えなくて構いません。
+
+| こう言うと | AI はこう動く |
+|---|---|
+| 「おもしろくない。何をしてるのか分からない」 | 画面の構成から見直し、場面が伝わる絵にする |
+| 「2着取るって、どうやって取るの？」 | 取る場所を光らせ、次にすることを画面に出す |
+| 「店員が強すぎる」 | 難しさの数値だけを変える |
+| 「ボタンを押しても動かない」 | 再現するテストを書いてから直す |
+| 「オチは最後でいい。先にここまで作って」 | 言われた範囲だけ進める |
+
+**返ってくるもの**：更新された試作と、原因と変えたことの短い説明。気に入るまで何度でも繰り返せます。やめるときは「やめる」で終わりです。
+
+### 3. 公開して
+
+```text
+公開して
+```
+
+AI がここから先を進め、途中で2回だけ人に頼みます。
+
+1. **「このボタンを押してください」**：名前まで入ったリポジトリ作成画面の URL が届くので、「Create repository」を押し、「作った」と返します。
+2. **「確認してマージしてください」**：PR とプレビューの URL が届きます。スマホで触って良ければマージし、「マージした」と返します。
+
+1〜2分で公開され、AI が本番のページを開いて確かめます。
+
+### どこで言えばいい？
+
+| 使うもの | 始め方 |
+|---|---|
+| Claude Code（Web・スマホアプリ） | リポジトリに `workers-app-factory` を選んで「〇〇を作って」 |
+| Claude Code（パソコン） | このリポジトリのフォルダで `claude` を起動して「〇〇を作って」 |
+| Codex（CLI・IDE） | このリポジトリのフォルダで Codex を起動して「〇〇を作って」 |
+| Codex（クラウド） | 先にリポジトリ作成の URL が届くので作り、そのリポジトリの環境で同じ一言をもう一度 |
+
+言葉で反応しないときは、名前で呼べます。Claude は `/app-make`・`/app-fix`・`/app-ship`、Codex は `$app-make`・`$app-fix`・`$app-ship` です。
+
+## はじめる前の準備（一度だけ）
+
+1. **このテンプレートを自分の GitHub に置く**：「Use this template」で、`workers-app-factory` という名前のまま作ります。自分のアカウントに置いた場合は、`scripts/repo-link.mjs` の `TEMPLATE_OWNER` を自分のユーザー名に変えます。
+2. **Claude か Codex に、GitHub へのアクセスを許可する**：[docs/SETUP.md](docs/SETUP.md) の 2 と 3
+3. **Cloudflare のトークンを GitHub に登録する**：[docs/SETUP.md](docs/SETUP.md) の 4。これで、Cloudflare の画面での設定が毎回いらなくなります。
+
+3つの言葉を使わず、まず1つ公開してみるだけなら、このボタンでもできます。
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mmottyy/workers-app-factory)
 
-## できること
+## 設計
 
-- **サーバーなしで公開**：Cloudflare Workers の静的アセットで動きます。ビルド不要の素の HTML / CSS / JavaScript なので、ファイルを置くだけで公開されます。
-- **AI の分業が最初から設定済み**：Claude Code 向けの [CLAUDE.md](CLAUDE.md) と、実装・レビューの共通ルール [AGENTS.md](AGENTS.md)（Codex のレビュー観点つき）が入っています。
-- **「本番だけ壊れる」を PR の段階で止める**：CSP に引っかかるインラインスクリプト、ファイルや import の参照切れ、秘密情報の混入をテストで検出します。
-- **テストに通らないと公開されない**：デプロイコマンドが `npm test && wrangler deploy` です。
-- **名前合わせは自動**：テンプレートから作ると、最初の push で Worker 名・表示名・README をリポジトリ名に合わせます。
-- **あとから API とデータベースを足せる**：同じ Worker に API と D1 を足す手順を [docs/ADD_API.md](docs/ADD_API.md) にまとめています。
-
-## 流れ
+### 全体の流れ
 
 ```mermaid
 flowchart LR
-    A["Issue に依頼を書く（スマホ）"] --> B["Claude Code が実装して PR"]
-    B --> C["CI がテスト"]
-    B --> D["Codex がレビュー"]
-    B --> E["Cloudflare がプレビュー URL"]
-    C --> F["スマホで確認してマージ"]
-    D --> F
-    E --> F
-    F --> G["Cloudflare Workers に自動公開"]
+    A["人：作って"] --> B["AI：仕様・実装・テスト"]
+    B --> C["AI：合格条件を自分で確認"]
+    C --> D["試作が届く"]
+    D --> E["人：直して"]
+    E --> B
+    D --> F["人：公開して"]
+    F --> G["AI：PR・Cloudflare 接続"]
+    G --> H["テスト・gitleaks・別の AI のレビュー"]
+    H --> I["人：プレビューを見てマージ"]
+    I --> J["Cloudflare Workers に自動公開"]
 ```
 
-## はじめかた
+### 3つの層
 
-1. **新しいアプリのリポジトリを作る**：上の「Deploy to Cloudflare」ボタンか、「Use this template」から。→ [docs/SETUP.md](docs/SETUP.md)
-2. **Claude Code と Codex をつなぐ**（一度だけ）→ [docs/SETUP.md](docs/SETUP.md)
-3. **Issue に依頼を書いて Claude に渡す** → [docs/WORKFLOW.md](docs/WORKFLOW.md)
+| 層 | 場所 | 役割 |
+|---|---|---|
+| 入口 | `.claude/skills/`、`.agents/skills/` | 人の言葉を受け取り、手順書へつなぐ。試作の渡し方やレビューの頼み方など、AI ごとの道具の違いもここに書く |
+| 手順書 | `playbook/` | 順番、合格条件、人に聞く場面。Claude と Codex で共通 |
+| 機械 | `scripts/`、`.github/workflows/`、`tests/` | 毎回同じ結果になるべきこと。初期化、検査、接続、公開 |
+
+### 決めたことと理由
+
+- **手順書は1つ、入口は2つ**：Claude と Codex は、スキルを読む場所も得意な道具も違います。それぞれの作法に合わせつつ、中身がずれないように手順書は1つにしました。入口の説明文が両方で同じことは、テストで確かめています。
+- **確実にできることは AI に任せない**：AI がするのは、企画・実装・直しの判断です。検査や接続はスクリプトにして、AI を替えても結果が変わらないようにしています。
+- **書いた AI とは別の AI がレビューする**：同じ AI は同じ見落としをしやすいためです。
+- **渡す前に、AI が自分で遊ぶ**：[合格条件](playbook/checklist.md)に「最初の画面だけで何か分かる」「次にすることが画面に出ている」などを入れ、外れたら直してから渡します。同じ失敗を2回したら、ここに1行足します。
+- **マージは人がする**：公開する最後の判断だけは人に残しています。
+
+### 安全のしくみ
+
+- **強いトークンを置かない**：リポジトリを作れるトークンは使わず、作成ボタンを人が押します。
+- **Cloudflare のトークンは `main` だけ**：GitHub の Environment に置き、ほかのブランチからは使えないようにします。
+- **gitleaks**：PR と `main` への push のたびに、コミットの履歴全体から秘密情報を探します。
+- **本番だけ壊れる変更を止める**：CSP に引っかかるスクリプト、参照切れ、秘密情報の混入をテストで見つけます。
+- **テストに通らないと公開されない**：デプロイコマンドが `npm test && wrangler deploy` です。
+
+### 作れるもの・向かないもの
+
+- **向いている**：1画面から数画面の小さなアプリ、ゲーム、診断、道具。データはその端末のブラウザに保存します。
+- **手順を足せばできる**：全員で共有するデータ。同じ Worker に API と D1 を足します（[docs/ADD_API.md](docs/ADD_API.md)）。
+- **向かない**：ログインや決済が要るもの、大きな業務システム。
 
 ## 中身
 
 ```text
 .
-├── public/                 公開するファイル（ここがそのままサイトになる）
-│   ├── index.html          サンプル（タップカウンター）。依頼したアプリに置き換わる
-│   ├── app.js / style.css
-│   ├── lib/                画面に依存しないロジック（テストの対象）
-│   ├── _headers            セキュリティヘッダー（CSP）
-│   └── 404.html
-├── tests/                  Vitest のテストと、公開ファイルの点検
-├── wrangler.jsonc          Cloudflare の設定
-├── AGENTS.md               実装・レビューの共通ルール（Codex のレビュー観点を含む）
+├── playbook/               3つの言葉の手順書と合格条件（手順を変えるならここ）
+├── .claude/skills/         Claude 用の入口（app-make / app-fix / app-ship）
+├── .agents/skills/         Codex 用の入口（同じ3つ）
+├── AGENTS.md               実装とレビューの共通ルール
 ├── CLAUDE.md               Claude Code 向けの補足
-├── scripts/init-app.mjs    テンプレートからの初期化
-├── docs/                   初回の設定・開発の流れ・API と D1 の足し方
-└── .github/                CI、初期化の自動実行、PR と Issue のテンプレート
+├── public/                 公開するファイル。サンプルが、頼んだアプリに置き換わる
+├── tests/                  テストと、公開ファイルの点検
+├── scripts/
+│   ├── new-app.mjs         試作の場所を work/ に作る
+│   ├── build-trial.mjs     1つのファイルで動く試作にまとめる
+│   ├── repo-link.mjs       名前まで入ったリポジトリ作成画面の URL を出す
+│   ├── init-app.mjs        Worker 名・表示名・README を合わせる
+│   └── connect-cloudflare.mjs  Cloudflare につなぐ
+├── .github/workflows/      CI（テストと gitleaks）、初期化、Cloudflare への接続
+├── docs/                   準備の手順、流れの説明、API と D1 の足し方
+└── wrangler.jsonc          Cloudflare の設定
 ```
 
-## 手元で動かす
+## コマンド
+
+AI が使うものですが、手でも動かせます。
 
 ```sh
 npm install
-npm run dev     # http://localhost:8787
-npm test        # HTML の検査（html-validate）とテスト（Vitest）
-npm run check   # テスト + Cloudflare 設定の検証（デプロイはしない）
+npm run dev                            # http://localhost:8787
+npm test                               # HTML の検査とテスト
+npm run check                          # テストと Cloudflare 設定の検証（公開はしない）
+npm run new-app -- my-app "表示名"      # work/my-app/ に試作の場所を作る
+npm run trial                          # dist/trial.html を作る
+npm run repo-link -- my-app            # リポジトリ作成画面の URL を出す
 ```
+
+## 確かめたこと
+
+- 「公開して」の部分（Cloudflare への接続、プレビュー）は、Claude が作ったアプリと Codex が作ったアプリの両方で動きました。
+- 「作って」から始める通しは、まだ試していません。試したら、ここを更新します。
 
 ## 関連
 
@@ -75,4 +183,4 @@ npm run check   # テスト + Cloudflare 設定の検証（デプロイはしな
 
 ### English summary
 
-A template for shipping small web apps from your phone. Claude Code implements a feature and opens a pull request, Codex reviews it, you merge from your phone, and Cloudflare Workers (static assets) deploys it automatically, with no servers to run. It includes agent instructions (`CLAUDE.md`, `AGENTS.md` with Codex review rules), CI, checks that catch CSP-breaking inline scripts, broken references and leaked secrets, automatic renaming on first push, and a guide for adding an API and a D1 database. Docs are in Japanese.
+A template for shipping small web apps from your phone with three short requests: "make X", "fix this", and "ship it". The same words work in Claude Code (`.claude/skills/`) and Codex (`.agents/skills/`); both follow one shared playbook in `playbook/`. The agent writes the spec, code and tests, hands you a playable trial, opens a pull request, gets a review from a different AI, scans for leaked secrets with gitleaks, and connects the repository to Cloudflare Workers through the API. You press "Create repository" and merge. Docs are in Japanese.
