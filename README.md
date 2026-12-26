@@ -167,6 +167,7 @@ flowchart LR
 │   ├── new-app.mjs         試作の場所を work/ に作る
 │   ├── build-trial.mjs     1つのファイルで動く試作にまとめる
 │   ├── repo-link.mjs       作成画面の URL を出す（トークンを登録しない場合）
+│   ├── setup-codex-cloud.sh  Codex の画面から使うときに、型を読ませる準備
 │   ├── init-app.mjs        Worker 名・表示名・README を合わせる
 │   └── connect-cloudflare.mjs  リポジトリを作り、Cloudflare につなぐ
 ├── .github/workflows/      CI（テストと gitleaks）、初期化、Cloudflare への接続
