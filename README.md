@@ -96,7 +96,10 @@ AI が、リポジトリの作成、Cloudflare への接続、PR、検査、レ�
 
 ## はじめる前の準備（一度だけ）
 
-1. **このテンプレートを自分の GitHub に置く**：「Use this template」で、`workers-app-factory` という名前のまま作ります。自分のアカウントに置いた場合は、`scripts/repo-link.mjs` の `TEMPLATE_OWNER` を自分のユーザー名に変えます。
+1. **このテンプレートを自分の GitHub に置く**
+   - 「Use this template」→「Create a new repository」で、`workers-app-factory` という名前のまま作ります。名前を変えると、リポジトリの自動作成が動きません。
+   - 作ったリポジトリの Settings → General で、**「Template repository」にチェックを入れます**。コピーしただけではチェックが外れていて、そのままだと「公開して」のときに新しいリポジトリを作れません。
+   - `scripts/repo-link.mjs` の `TEMPLATE_OWNER` を、自分のユーザー名に変えます。
 2. **Claude か Codex に、GitHub へのアクセスを許可する**：[docs/SETUP.md](docs/SETUP.md) の 2 と 3
 3. **Cloudflare と GitHub のトークンを登録する**：[docs/SETUP.md](docs/SETUP.md) の 4。これで、リポジトリ作りと Cloudflare の設定が毎回いらなくなります。
 

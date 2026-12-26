@@ -71,7 +71,8 @@ Cloudflare の画面での設定を、GitHub の「Run workflow」ボタン1つ�
 3. **リポジトリを作るトークンを作る**（作成も自動にする場合だけ）　2 とは別のトークンを、同じ画面で作ります。
    - Repository access：Only select repositories で `workers-app-factory` だけ
    - 権限：Repository creation を Read and write、Contents を Read-only。**Administration は付けないでください**（既存のリポジトリを消せてしまいます）。
-4. **登録する**　テンプレート（`workers-app-factory`）のリポジトリの Settings → Environments → New environment で `cloudflare` を作ります。
+4. **テンプレートとして使えるようにする**（作成も自動にする場合だけ）　自分の `workers-app-factory` の Settings → General で、「Template repository」にチェックを入れます。「Use this template」でコピーしたリポジトリは、このチェックが外れています。外れたままだと、新しいリポジトリの作成が失敗します。
+5. **登録する**　テンプレート（`workers-app-factory`）のリポジトリの Settings → Environments → New environment で `cloudflare` を作ります。
    - Deployment branches and tags を Selected branches and tags にし、`main` だけを足します（ほかのブランチからトークンを使えなくするため）。
    - Environment secrets に、1 を `CLOUDFLARE_API_TOKEN`、2 を `REPO_READ_TOKEN`、3 を `REPO_CREATE_TOKEN` という名前で足します。
 
@@ -82,6 +83,7 @@ Cloudflare のアカウントが複数あるときは `CLOUDFLARE_ACCOUNT_ID`（
 ## 困ったとき
 
 - **概要に「有効な URL がありません」と出る／workers.dev が「無効」**：Worker の「ドメイン」タブにある Worker URL で、「プロダクション」と「プレビュー」のスイッチをオンにします。`wrangler.jsonc` の `"workers_dev": true` と `"preview_urls": true` が入っていれば、次のデプロイからは自動で有効になります。
+- **「リポジトリを作れませんでした」と出る**：自分の `workers-app-factory` の Settings → General で、「Template repository」にチェックが入っているか確認します。入っていれば、`REPO_CREATE_TOKEN` の対象のリポジトリと権限（[4](#4-cloudflare-への接続を自動にする一度だけ) の 3）を確認します。
 - **PR のコメントが「No Preview URL」**：上と同じく、プレビュー URL が有効になっているか確認します。
 - **PR の Cloudflare のチェック（Workers Builds）だけが失敗する**：`wrangler.jsonc` に `"previews": {}` があるか確認します。PR のプレビューは `wrangler preview` で作られ、この設定がないと失敗します（本番の `npm run deploy` は影響を受けません）。
 
