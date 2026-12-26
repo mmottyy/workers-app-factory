@@ -4,6 +4,16 @@
 Claude Code が実装して PR を作り、Codex がレビューし、人がスマホでマージすると、Cloudflare が自動でデプロイします。
 このファイルは実装する側（Claude Code・Codex）とレビューする側（Codex）の共通ルールです。
 
+## 3つの指示文
+
+人は「作って」「直して」「公開して」の3つで頼みます。言われたら、対応する手順書を読んで最後まで進めます。
+
+- 「〇〇を作って」 → `playbook/1-make.md`
+- 「〇〇を直して」、使ってみた感想 → `playbook/2-fix.md`
+- 「公開して」「マージした」 → `playbook/3-ship.md`
+
+Claude 用（`.claude/skills/`）と Codex 用（`.agents/skills/`）のスキルは、この手順書への入口です。手順を変えるときは `playbook/` を直し、道具の違いだけをスキルに書きます。
+
 ## 構成
 
 - `public/` … 公開するファイル。ここに置いたものは、ビルドなしでそのまま世界に公開されます。
@@ -13,6 +23,7 @@ Claude Code が実装して PR を作り、Codex がレビューし、人がス�
   - `404.html` … 見つからない URL のときのページ
 - `tests/` … Vitest のテスト。`site.test.js` は公開ファイルと設定の点検で、アプリを作り替えてもそのまま使います
 - `wrangler.jsonc` … Cloudflare の設定
+- `playbook/` … 3つの指示文の手順書と合格条件
 - `docs/` … 初回の設定、開発の流れ、API とデータベースの足し方
 - `scripts/init-app.mjs` … テンプレートからの初期化（通常は GitHub Actions が自動で実行）
 - `scripts/connect-cloudflare.mjs` … Cloudflare への接続（GitHub Actions の「Cloudflare につなぐ」から実行）

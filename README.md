@@ -6,6 +6,14 @@ Claude Code が実装して PR を作り、Codex がレビューし、スマホ�
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mmottyy/workers-app-factory)
 
+## 言うことは3つだけ
+
+1. **「〇〇を作って」**：仕様、実装、テストまで進み、遊べる試作が届きます。
+2. **「ここを直して」**：感想を一言伝えると、直した試作が届きます。
+3. **「公開して」**：PR、秘密情報の検査、レビュー、Cloudflare への接続まで進みます。あとはマージするだけです。
+
+Claude でも Codex でも、同じ言葉で動きます。手順は [playbook/](playbook/README.md) に1つにまとめ、それぞれの AI の作法に合わせた入口を `.claude/skills/` と `.agents/skills/` に置いています。
+
 ## できること
 
 - **サーバーなしで公開**：Cloudflare Workers の静的アセットで動きます。ビルド不要の素の HTML / CSS / JavaScript なので、ファイルを置くだけで公開されます。
