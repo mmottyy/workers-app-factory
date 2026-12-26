@@ -59,14 +59,17 @@ describe("作業用のフォルダを使うもの", () => {
     expect(() => newApp({ root: dir, name: "my-app" })).toThrow("もうあります");
   });
 
-  it("buildTrial は CSS と JavaScript を1つの HTML にまとめ、残ったファイルを知らせる", async () => {
+  it("buildTrial は CSS・JavaScript・画像を1つの HTML にまとめ、足りないファイルを知らせる", async () => {
     mkdirSync(join(dir, "lib"));
-    writeFileSync(join(dir, "style.css"), "p { color: red; }");
+    mkdirSync(join(dir, "img"));
+    writeFileSync(join(dir, "img/b.svg"), "<svg/>");
+    writeFileSync(join(dir, "c.png"), "png");
+    writeFileSync(join(dir, "style.css"), "p { color: red; background: url(img/b.svg); } @font-face { src: url('/none.woff'); }");
     writeFileSync(join(dir, "lib/a.js"), 'export const text = "</script>$&";');
     writeFileSync(join(dir, "app.js"), 'import { text } from "./lib/a.js";\ndocument.title = text;');
     writeFileSync(
       join(dir, "index.html"),
-      '<html><head><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head><body><p>本文</p><img src="/a.png"></body></html>',
+      '<html><head><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head><body><p>本文</p><img src="/a.png"><img src="c.png"></body></html>',
     );
     const { html, missing } = await buildTrial(dir);
     expect(html).toContain("color: red");
@@ -74,6 +77,8 @@ describe("作業用のフォルダを使うもの", () => {
     expect(html.match(/<\/script>/g)).toHaveLength(1);
     expect(html).toContain("$&");
     expect(html.indexOf("<script>")).toBeGreaterThan(html.indexOf("本文"));
-    expect(missing).toEqual(["/a.png"]);
+    expect(html).toContain(`url("data:image/svg+xml;base64,${btoa("<svg/>")}")`);
+    expect(html).toContain(`src="data:image/png;base64,${btoa("png")}"`);
+    expect(missing.sort()).toEqual(["/a.png", "/none.woff"]);
   });
 });
