@@ -1,6 +1,6 @@
 # 初回の設定
 
-新しいアプリを1本作るたびにやること（1）と、最初に一度だけやること（2・3）があります。
+新しいアプリを1本作るたびにやること（1）と、最初に一度だけやること（2〜4）があります。
 
 ## 1. 新しいアプリのリポジトリを作る（毎回）
 
@@ -17,12 +17,11 @@
 
 1. このリポジトリの「Use this template」→「Create a new repository」で、新しいリポジトリを作ります。
 2. 1分ほどで GitHub Actions（「テンプレートから初期化」）が動き、Worker 名・表示名・README をリポジトリ名に合わせたコミットを入れます。
-3. Cloudflare のダッシュボードで「Workers & Pages」→ 作成 → Git リポジトリをインポート（Import a repository）を選び、2 のリポジトリを指定します。
-4. 設定は次のとおりにします。
-   - Worker 名：リポジトリ名を英小文字にしたもの（`wrangler.jsonc` の `name` と同じ）
-   - ビルドコマンド：空欄
-   - デプロイコマンド：`npm run deploy`（テストに通らないと公開されない）
-5. デプロイを実行します。
+3. Cloudflare につなぎます。次のどちらかです。
+   - **ボタンでつなぐ**：[4](#4-cloudflare-への接続を自動にする一度だけ) を済ませてあれば、このテンプレートのリポジトリの Actions →「Cloudflare につなぐ」→ Run workflow で、新しいリポジトリの名前を入れて実行します。
+   - **画面でつなぐ**：Cloudflare の「Workers & Pages」→ 作成 → Git リポジトリをインポート（Import a repository）で選びます。Worker 名は `wrangler.jsonc` の `name` と同じ、ビルドコマンドは空欄、デプロイコマンドは `npm run deploy` にします。
+
+ボタンでつないだ場合、最初の公開は次に `main` へマージしたときです。
 
 > 「Use this template」ボタンは、テンプレート側のリポジトリで Settings →「Template repository」にチェックが入っているときに表示されます。
 
@@ -38,6 +37,23 @@ Claude Code（web またはスマホアプリ）から、新しいリポジト�
 2. 「自動レビュー」をオンにすると、PR ができるたびにレビューが付きます。オフのままなら、PR に `@codex review` とコメントすると依頼できます。
 
 レビューの観点は [AGENTS.md](../AGENTS.md) の「Code Review Rules」に書いてあります。よく指摘したいことが出てきたら、ここに足していきます。
+
+## 4. Cloudflare への接続を自動にする（一度だけ）
+
+Cloudflare の画面での設定を、GitHub の「Run workflow」ボタン1つに置き換えます。トークンは GitHub に登録し、チャットやコードには書きません。
+
+1. **Cloudflare のトークンを作る**　[API Tokens](https://dash.cloudflare.com/profile/api-tokens) → Create Token → Create Custom Token。アカウント所有ではなく、ユーザーのトークンで作ります（アカウント所有のトークンは、この API では使えません）。権限は次の3つ（すべて Account）です。
+   - Workers Builds Configuration：Edit
+   - Workers Scripts：Edit
+   - Account Settings：Read
+2. **GitHub の読み取りトークンを作る**（private リポジトリもつなぐ場合だけ）　[Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) で、Repository access を All repositories にします。権限は、自動で付く Metadata（Read-only）だけで足ります。
+3. **登録する**　このリポジトリの Settings → Environments → New environment で `cloudflare` を作ります。
+   - Deployment branches and tags を Selected branches and tags にし、`main` だけを足します（ほかのブランチからトークンを使えなくするため）。
+   - Environment secrets に、1 を `CLOUDFLARE_API_TOKEN`、2 を `REPO_READ_TOKEN` という名前で足します。
+
+前提として、Cloudflare の GitHub アプリが新しいリポジトリを読める必要があります（アクセス範囲が All repositories なら、毎回の設定は不要です）。また、画面から1つ以上の Worker を Git につないだことが必要です（そのときに作られるビルド用トークンを使います）。
+
+Cloudflare のアカウントが複数あるときは `CLOUDFLARE_ACCOUNT_ID`（secret）、ビルド用トークンを選びたいときは `CLOUDFLARE_BUILD_TOKEN_NAME`（variable）も足します。
 
 ## 困ったとき
 
