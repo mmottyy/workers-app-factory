@@ -28,7 +28,10 @@ export async function buildTrial(publicDir) {
     if (!isLocal(path)) return path;
     const file = local(path, from);
     const type = MIME[extname(file).toLowerCase()];
-    if (type && existsSync(file)) return `data:${type};base64,${readFileSync(file).toString("base64")}`;
+    if (type && existsSync(file)) {
+      const fragment = path.match(/#.*$/)?.[0] ?? ""; // filters.svg#blur のような、中の要素への参照を残す
+      return `data:${type};base64,${readFileSync(file).toString("base64")}${fragment}`;
+    }
     missing.add(path);
     return path;
   };

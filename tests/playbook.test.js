@@ -64,7 +64,7 @@ describe("作業用のフォルダを使うもの", () => {
     mkdirSync(join(dir, "img"));
     writeFileSync(join(dir, "img/b.svg"), "<svg/>");
     writeFileSync(join(dir, "c.png"), "png");
-    writeFileSync(join(dir, "style.css"), "p { color: red; background: url(img/b.svg); } @font-face { src: url('/none.woff'); }");
+    writeFileSync(join(dir, "style.css"), "p { color: red; background: url(img/b.svg); filter: url("img/b.svg#blur"); } @font-face { src: url('/none.woff'); }");
     writeFileSync(join(dir, "lib/a.js"), 'export const text = "</script>$&";');
     writeFileSync(join(dir, "app.js"), 'import { text } from "./lib/a.js";\ndocument.title = text;');
     writeFileSync(
@@ -78,6 +78,7 @@ describe("作業用のフォルダを使うもの", () => {
     expect(html).toContain("$&");
     expect(html.indexOf("<script>")).toBeGreaterThan(html.indexOf("本文"));
     expect(html).toContain(`url("data:image/svg+xml;base64,${btoa("<svg/>")}")`);
+    expect(html).toContain(`${btoa("<svg/>")}#blur")`);
     expect(html).toContain(`src="data:image/png;base64,${btoa("png")}"`);
     expect(missing.sort()).toEqual(["/a.png", "/none.woff"]);
   });
