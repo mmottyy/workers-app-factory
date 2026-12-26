@@ -157,8 +157,8 @@ flowchart LR
 ```text
 .
 ├── playbook/               3つの言葉の手順書と合格条件（手順を変えるならここ）
-├── .claude/skills/         Claude 用の入口（app-make / app-fix / app-ship）
-├── .agents/skills/         Codex 用の入口（同じ3つ）
+├── .claude/skills/         Claude 用の入口（app-make / app-fix / app-ship / check-official-docs）
+├── .agents/skills/         Codex 用の入口（同じ4つ）
 ├── AGENTS.md               実装とレビューの共通ルール
 ├── CLAUDE.md               Claude Code 向けの補足
 ├── public/                 公開するファイル。サンプルが、頼んだアプリに置き換わる
