@@ -25,7 +25,8 @@ const CLOUDFLARE = "https://api.cloudflare.com/client/v4";
 const GITHUB = "https://api.github.com";
 const INIT_WAIT_MS = 5000;
 const INIT_GAP_MS = 10_000;
-const INIT_TRIES = 36; // 最長3分
+const INIT_MAX_AGE_MS = 5 * 60_000;
+const INIT_TRIES = 72; // 最長6分。INIT_MAX_AGE_MS より長くする
 const REPO_PATTERN = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 
 /** 入力（空、リポジトリ名、owner/name）を owner/name にそろえる */
@@ -83,16 +84,20 @@ async function createRepository({ repository, template, createToken, fetchImpl }
 }
 
 /**
- * 「テンプレートから初期化」の push が済むまで待つ。その前につなぐと、サンプルの画面が公開されてしまう。
- * 作った直後の push は作成とほぼ同時で、初期化の push はそれより後に来ることで見分ける。
+ * 「テンプレートから初期化」の push を待つ。その前につなぐと、サンプルの画面が一時的に公開されるため。
+ * 中身を見て確かめるには全リポジトリのコードを読む権限が要るので、時刻だけで判断する。
+ * 初期化の push を見分けられなくても、作ってから INIT_MAX_AGE_MS たてば先へ進む（つなぐだけでは公開されず、
+ * アプリをマージすればサンプルは上書きされる）。
  */
-async function waitForInit({ repository, githubToken, fetchImpl, wait }) {
+async function waitForInit({ repository, githubToken, fetchImpl, wait, now }) {
   for (let i = 0; i < INIT_TRIES; i += 1) {
     if (i > 0) await wait(INIT_WAIT_MS);
     const repo = await findRepository(repository, githubToken, fetchImpl, { allow404: true });
-    if (repo?.pushed_at && Date.parse(repo.pushed_at) - Date.parse(repo.created_at) > INIT_GAP_MS) return repo;
+    if (!repo?.pushed_at) continue;
+    const created = Date.parse(repo.created_at);
+    if (Date.parse(repo.pushed_at) - created > INIT_GAP_MS || now() - created > INIT_MAX_AGE_MS) return repo;
   }
-  throw new Error("リポジトリの初期化が終わりません。Actions の「テンプレートから初期化」を確認して、もう一度実行してください。");
+  throw new Error("作ったリポジトリを読めません。REPO_READ_TOKEN の対象が All repositories になっているか確認して、もう一度実行してください。");
 }
 
 function onlyOne(list, what, hint) {
@@ -113,6 +118,7 @@ export async function connect({
   template,
   fetchImpl = fetch,
   wait = sleep,
+  now = Date.now,
 }) {
   if (!cloudflareToken) throw new Error("CLOUDFLARE_API_TOKEN がありません。docs/SETUP.md の手順で登録してください。");
   const api = cloudflareClient(cloudflareToken, fetchImpl);
@@ -120,7 +126,7 @@ export async function connect({
   const created = !repo;
   if (created) await createRepository({ repository, template, createToken, fetchImpl });
   // やり直したときも確かめるよう、すでにあるリポジトリでも待つ
-  if (create) repo = await waitForInit({ repository, githubToken, fetchImpl, wait });
+  if (create) repo = await waitForInit({ repository, githubToken, fetchImpl, wait, now });
   const name = toWorkerName(repo.name);
   const account =
     accountId || onlyOne(await api("GET", "/accounts"), "Cloudflare のアカウント", "CLOUDFLARE_ACCOUNT_ID で指定してください。").id;

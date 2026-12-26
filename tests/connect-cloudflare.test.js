@@ -115,7 +115,7 @@ describe("connect", () => {
       return { api, fetchImpl };
     };
     const go = ({ fetchImpl }, options) =>
-      connect({ repository: "me/My_App", cloudflareToken: "t", template: "me/workers-app-factory", fetchImpl, wait: async () => {}, ...options });
+      connect({ repository: "me/My_App", cloudflareToken: "t", template: "me/workers-app-factory", fetchImpl, wait: async () => {}, now: () => Date.parse(at(0)), ...options });
 
     it("create なら、テンプレートから private で作り、初期化が済んでからつなぐ", async () => {
       const g = github();
@@ -131,16 +131,19 @@ describe("connect", () => {
       expect(g.api.calls).toEqual([]);
     });
 
-    it("トークンがない・権限がない・初期化が終わらないときは、Cloudflare に触らず止まる", async () => {
+    it("トークンがない・権限がないときは、Cloudflare に触らず止まる", async () => {
       await expect(go(github(), { create: true })).rejects.toThrow("REPO_CREATE_TOKEN");
       await expect(go(github({ status: 403 }), { create: true, createToken: "x" })).rejects.toThrow("403 denied");
-      const slow = github({ initialized: false });
-      await expect(go(slow, { create: true, createToken: "x" })).rejects.toThrow("初期化が終わりません");
-      expect(slow.api.posts()).toEqual([]);
-      // もう一度実行しても、作り直さず、初期化が済むまではつながない
-      await expect(go(slow, { create: true, createToken: "x" })).rejects.toThrow("初期化が終わりません");
-      expect(slow.api.calls.filter((c) => c.key === "GENERATE")).toHaveLength(1);
-      expect(slow.api.posts()).toEqual([]);
+    });
+
+    it("初期化の push を見分けられないときは5分待ってからつなぎ、やり直しても作り直さない", async () => {
+      const g = github({ initialized: false });
+      let clock = Date.parse(at(0));
+      const timing = { now: () => clock, wait: async (ms) => void (clock += ms) };
+      expect(await go(g, { create: true, createToken: "x", ...timing })).toMatchObject({ status: "connected", created: true });
+      expect(clock - Date.parse(at(0))).toBeGreaterThan(5 * 60_000);
+      expect(await go(g, { create: true, createToken: "x", ...timing })).toMatchObject({ created: false });
+      expect(g.api.calls.filter((c) => c.key === "GENERATE")).toHaveLength(1);
     });
   });
 
