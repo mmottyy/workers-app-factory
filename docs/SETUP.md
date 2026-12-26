@@ -46,7 +46,7 @@ Cloudflare の画面での設定を、GitHub の「Run workflow」ボタン1つ�
    - Workers Builds Configuration：Edit
    - Workers Scripts：Edit
    - Account Settings：Read
-2. **GitHub の読み取りトークンを作る**（private リポジトリもつなぐ場合だけ）　[Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) で、Repository access を All repositories にします。権限は、自動で付く Metadata（Read-only）だけで足ります。
+2. **GitHub の読み取りトークンを作る**（private リポジトリもつなぐ場合だけ）　[Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) で、Repository access を All repositories にします。権限は Add permissions から Metadata（Read-only）を足します。これだけで足ります。権限が0件のままだと、All repositories を選んでも保存されません。
 3. **登録する**　このリポジトリの Settings → Environments → New environment で `cloudflare` を作ります。
    - Deployment branches and tags を Selected branches and tags にし、`main` だけを足します（ほかのブランチからトークンを使えなくするため）。
    - Environment secrets に、1 を `CLOUDFLARE_API_TOKEN`、2 を `REPO_READ_TOKEN` という名前で足します。
