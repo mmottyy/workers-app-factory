@@ -1,0 +1,21 @@
+# 手順書（AGENTS.md・playbook・スキルなど）に、もう使えないコマンド・設定・モデル名が残っていないかを調べます。
+# モデルの終了は日付で来るので、変更がなくても週に1回動かします。
+name: 指示書の賞味期限
+
+on:
+  pull_request:
+  schedule:
+    - cron: "41 22 * * 5" # 土曜 7:41（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bestbefore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: mmottyy/bestbefore@v0
