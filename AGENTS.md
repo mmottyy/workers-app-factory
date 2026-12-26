@@ -16,6 +16,10 @@ Claude Code が実装して PR を作り、Codex がレビューし、人がス�
 
 スキルは、手順書への入口です。手順を変えるときは `playbook/` を直し、道具の違いだけをスキルに書きます。
 
+## 外部のツールの仕様は、公式を確かめてから書く
+
+Codex、Claude Code、Cloudflare、GitHub などの仕様・手順・設定・料金・制限を、案内・実装・レビューするときは、先に `playbook/official-docs.md` を読み、公式ドキュメントで確かめます。覚えている内容だけで「できない」「必要」と言い切りません。頼まれた言葉が3つの指示文でなくても同じです。
+
 ## 構成
 
 - `public/` … 公開するファイル。ここに置いたものは、ビルドなしでそのまま世界に公開されます。
@@ -25,7 +29,7 @@ Claude Code が実装して PR を作り、Codex がレビューし、人がス�
   - `404.html` … 見つからない URL のときのページ
 - `tests/` … Vitest のテスト。`site.test.js` は公開ファイルと設定の点検で、アプリを作り替えてもそのまま使います
 - `wrangler.jsonc` … Cloudflare の設定
-- `playbook/` … 3つの指示文の手順書と合格条件
+- `playbook/` … 3つの指示文の手順書と合格条件、公式ドキュメントの確かめ方
 - `docs/` … 初回の設定、開発の流れ、API とデータベースの足し方
 - `scripts/init-app.mjs` … テンプレートからの初期化（通常は GitHub Actions が自動で実行）
 - `scripts/connect-cloudflare.mjs` … Cloudflare への接続（GitHub Actions の「Cloudflare につなぐ」から実行）

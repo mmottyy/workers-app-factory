@@ -13,6 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CLAUDE = join(root, ".claude/skills");
 const CODEX = join(root, ".agents/skills");
 const NAMES = ["app-fix", "app-make", "app-ship"];
+const DOCS = "check-official-docs";
 const skill = (dir, name) => readFileSync(join(dir, name, "SKILL.md"), "utf8");
 const field = (text, key) => text.match(new RegExp(`^${key}: (.+)$`, "m"))?.[1];
 
@@ -28,8 +29,19 @@ describe("スキル", () => {
     }
   });
 
+  it("公式ドキュメントの確かめ方に、両方のスキルと AGENTS.md からたどり着ける", () => {
+    const guide = "`playbook/official-docs.md`";
+    expect(existsSync(join(root, "playbook/official-docs.md"))).toBe(true);
+    for (const dir of [CLAUDE, CODEX]) {
+      expect(field(skill(dir, DOCS), "name")).toBe(DOCS);
+      expect(skill(dir, DOCS)).toContain(guide);
+    }
+    // Codex はスキルの説明文を最初に読まないことがあるので、AGENTS.md からも案内する
+    expect(readFileSync(join(root, "AGENTS.md"), "utf8")).toContain(guide);
+  });
+
   it("同じ言葉で同じスキルが選ばれるよう、説明文が Claude と Codex で同じ", () => {
-    for (const name of NAMES) expect(field(skill(CODEX, name), "description")).toBe(field(skill(CLAUDE, name), "description"));
+    for (const name of [...NAMES, DOCS]) expect(field(skill(CODEX, name), "description")).toBe(field(skill(CLAUDE, name), "description"));
   });
 });
 
