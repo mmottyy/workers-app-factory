@@ -23,7 +23,7 @@ sequenceDiagram
 1. **依頼を書く**　GitHub の Issues → New issue →「アプリの依頼」を選び、目的・機能・完成の条件を書きます。うまく書けなくても大丈夫です。最初は機能を少なめにするのがコツです。
 2. **Claude に渡す**　Claude Code（web またはスマホアプリ）でリポジトリを選び、「Issue #1 を実装して PR を作って」と頼みます。Claude は [CLAUDE.md](../CLAUDE.md) のルールに沿って作業し、`npm test` が通ってから PR を作ります。
 3. **PR に3つ届くのを待つ**
-   - CI：テストの結果（緑のチェックなら OK）
+   - CI：テストと、秘密情報の検査（gitleaks）の結果（緑のチェックなら OK）
    - Cloudflare：プレビュー URL のコメント（本番に影響しない確認用の URL）
    - Codex：レビュー（指摘がなければ問題なし）
 4. **指摘に対応する**　Codex の指摘があれば、Claude に「PR の Codex の指摘に対応して」と頼みます。同じ PR に修正が積まれ、プレビュー URL も更新されます。
