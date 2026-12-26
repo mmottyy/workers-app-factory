@@ -146,6 +146,7 @@ flowchart LR
 - **リポジトリを作るトークンは、作ることしかできない**：GitHub の「Repository creation」の権限だけを使います。既存のリポジトリの削除や設定変更ができる「Administration」は渡しません。登録しなければ、作成ボタンを人が押す形で動きます。
 - **トークンは `main` だけ**：GitHub の Environment に置き、ほかのブランチからは使えないようにします。
 - **gitleaks**：PR と `main` への push のたびに、コミットの履歴全体から秘密情報を探します。
+- **bestbefore**：PR のたびと週に1回、手順書に書いたコマンド・設定・モデル名が今も使えるかを調べます（[bestbefore](https://github.com/mmottyy/bestbefore)）。期限切れがあると失敗し、その行に印が付きます。
 - **本番だけ壊れる変更を止める**：CSP に引っかかるスクリプト、参照切れ、秘密情報の混入をテストで見つけます。
 - **テストに通らないと公開されない**：デプロイコマンドが `npm test && wrangler deploy` です。
 
@@ -173,7 +174,7 @@ flowchart LR
 │   ├── setup-codex-cloud.sh  Codex の画面から使うときに、型を読ませる準備
 │   ├── init-app.mjs        Worker 名・表示名・README を合わせる
 │   └── connect-cloudflare.mjs  リポジトリを作り、Cloudflare につなぐ
-├── .github/workflows/      CI（テストと gitleaks）、初期化、Cloudflare への接続
+├── .github/workflows/      CI（テストと gitleaks）、手順書の期限の検査、初期化、Cloudflare への接続
 ├── docs/                   準備の手順、流れの説明、API と D1 の足し方
 └── wrangler.jsonc          Cloudflare の設定
 ```
@@ -200,6 +201,7 @@ npm run repo-link -- my-app            # リポジトリ作成画面の URL を�
 ## 関連
 
 - [ai-autodeploy-loop](https://github.com/mmottyy/ai-autodeploy-loop)：常駐サーバーの上で、AI が自分でアプリを育て続けるための自動デプロイの仕組みです。こちらの workers-app-factory は、サーバーなしで「数を作る」ためのテンプレートです。
+- [bestbefore](https://github.com/mmottyy/bestbefore)：AI への指示書に残った、もう使えないコマンドや設定を見つける道具です。このテンプレートの CI でも使っています。
 
 ## ライセンス
 
